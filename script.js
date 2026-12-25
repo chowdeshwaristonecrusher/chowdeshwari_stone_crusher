@@ -1,20 +1,32 @@
-// Smooth scrolling
-document.querySelectorAll('a[href^="#"]').forEach(link => {
-    link.addEventListener("click", function(e) {
-        e.preventDefault();
-        document.querySelector(this.getAttribute("href")).scrollIntoView({
-            behavior: "smooth"
-        });
+// CHOWDESHWARI: mobile navigation + scroll-triggered reveal animations
+const menuButton = document.getElementById("menu");
+const nav = document.getElementById("nav");
+
+if (menuButton && nav) {
+  menuButton.addEventListener("click", () => {
+    const opened = nav.classList.toggle("open");
+    menuButton.setAttribute("aria-expanded", String(opened));
+  });
+  nav.querySelectorAll("a").forEach(link => link.addEventListener("click", () => {
+    nav.classList.remove("open");
+    menuButton.setAttribute("aria-expanded", "false");
+  }));
+}
+
+const year = document.getElementById("year");
+if (year) year.textContent = new Date().getFullYear();
+
+const revealElements = document.querySelectorAll(".reveal");
+if ("IntersectionObserver" in window) {
+  const observer = new IntersectionObserver((entries, instance) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("show");
+        instance.unobserve(entry.target);
+      }
     });
-});
-
-// Change header color while scrolling
-window.addEventListener("scroll", function() {
-    const header = document.querySelector("header");
-
-    if (window.scrollY > 80) {
-        header.style.background = "#111";
-    } else {
-        header.style.background = "#1e1e1e";
-    }
-});
+  }, { threshold: 0.13, rootMargin: "0px 0px -35px 0px" });
+  revealElements.forEach(element => observer.observe(element));
+} else {
+  revealElements.forEach(element => element.classList.add("show"));
+}
